@@ -1,5 +1,3 @@
-import { redirect } from 'next/navigation'
+import TreePage from './tree/page'
 
-export default function Home() {
-  redirect('/tree')
-}
+export default TreePage

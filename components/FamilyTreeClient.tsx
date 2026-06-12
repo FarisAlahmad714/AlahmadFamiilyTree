@@ -210,7 +210,7 @@ function getLayoutedElements(
 
 interface Props {
   initialData: FamilyData
-  session: Session
+  session: Session | null
 }
 
 function FamilyTreeInner({ initialData, session }: Props) {
@@ -588,7 +588,7 @@ function FamilyTreeInner({ initialData, session }: Props) {
               }
             }}
             onDelete={
-              session.role === 'moderator'
+              session?.role === 'moderator'
                 ? async () => {
                     await fetch(`/api/family/${selectedPerson.id}`, { method: 'DELETE' })
                     refreshTree({ people: familyData.people.filter((p) => p.id !== selectedPerson.id) })

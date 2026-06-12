@@ -12,7 +12,7 @@ interface Props {
   showMinimap: boolean
   onAddMember: () => void
   canAdd: boolean
-  session: Session
+  session: Session | null
   onExpandAll: () => void
   hasCollapsed: boolean
   language: 'en' | 'ar'
@@ -34,6 +34,7 @@ export default function FloatingControls({
   showMinimap,
   onAddMember,
   canAdd,
+  session,
   onExpandAll,
   hasCollapsed,
   language,
@@ -171,11 +172,14 @@ export default function FloatingControls({
           </button>
         )}
 
-        {divider}
-
-        <button style={btn} onClick={handleLogout} title="Log out">
-          <LogOut size={16} />
-        </button>
+        {session && (
+          <>
+            {divider}
+            <button style={btn} onClick={handleLogout} title="Log out">
+              <LogOut size={16} />
+            </button>
+          </>
+        )}
       </div>
 
       {/* Bottom centre — Add member */}

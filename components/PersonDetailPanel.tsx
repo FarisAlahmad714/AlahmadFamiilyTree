@@ -13,7 +13,7 @@ interface Props {
   person: Person
   allPeople: Person[]
   onClose: () => void
-  session: Session
+  session: Session | null
   onUpdate: (updates: PersonUpdatePayload) => Promise<void>
   onDelete?: () => Promise<void>
 }
@@ -55,6 +55,7 @@ export default function PersonDetailPanel({
   onUpdate,
   onDelete,
 }: Props) {
+  const canEdit = session?.role === 'moderator'
   const language = useLanguage()
   const namePairs = useMemo(() => buildNameTranslationPairs(allPeople), [allPeople])
   const initialFirstName = resolveBilingualName(
@@ -399,38 +400,42 @@ export default function PersonDetailPanel({
 
             {/* Upload button — always visible top-right */}
             <div className="absolute top-2 right-2 flex gap-1.5">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                multiple
-                className="hidden"
-                onChange={handlePhotoUpload}
-              />
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploadingPhoto}
-                title="Add photos"
-                style={{
-                  width: 30,
-                  height: 30,
-                  borderRadius: '8px',
-                  background: 'rgba(0,0,0,0.55)',
-                  border: '1px solid rgba(255,255,255,0.2)',
-                  color: '#fff',
-                  cursor: uploadingPhoto ? 'wait' : 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backdropFilter: 'blur(8px)',
-                }}
-              >
-                {uploadingPhoto ? (
-                  <span style={{ fontSize: 9 }}>...</span>
-                ) : (
-                  <Camera size={13} />
-                )}
-              </button>
+              {canEdit && (
+                <>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={handlePhotoUpload}
+                  />
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploadingPhoto}
+                    title="Add photos"
+                    style={{
+                      width: 30,
+                      height: 30,
+                      borderRadius: '8px',
+                      background: 'rgba(0,0,0,0.55)',
+                      border: '1px solid rgba(255,255,255,0.2)',
+                      color: '#fff',
+                      cursor: uploadingPhoto ? 'wait' : 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backdropFilter: 'blur(8px)',
+                    }}
+                  >
+                    {uploadingPhoto ? (
+                      <span style={{ fontSize: 9 }}>...</span>
+                    ) : (
+                      <Camera size={13} />
+                    )}
+                  </button>
+                </>
+              )}
 
               {/* Close */}
               <button
@@ -500,7 +505,7 @@ export default function PersonDetailPanel({
                 )}
               </div>
 
-              {session && (
+              {canEdit && (
                 <button
                   onClick={() => setEditing(!editing)}
                   style={{
@@ -801,14 +806,16 @@ export default function PersonDetailPanel({
                           border: '1.5px solid var(--border-color)',
                         }}
                       />
-                      <button
-                        onClick={() => handlePhotoDelete(p)}
-                        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg"
-                        style={{ background: 'rgba(239,68,68,0.7)', border: 'none', cursor: 'pointer' }}
-                        title="Delete photo"
-                      >
-                        <Trash2 size={12} color="#fff" />
-                      </button>
+                      {canEdit && (
+                        <button
+                          onClick={() => handlePhotoDelete(p)}
+                          className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg"
+                          style={{ background: 'rgba(239,68,68,0.7)', border: 'none', cursor: 'pointer' }}
+                          title="Delete photo"
+                        >
+                          <Trash2 size={12} color="#fff" />
+                        </button>
+                      )}
                     </div>
                   ))}
                   <button
@@ -834,7 +841,7 @@ export default function PersonDetailPanel({
             )}
 
             {/* No photos — big upload prompt */}
-            {currentPhotos.length === 0 && !editing && (
+            {canEdit && currentPhotos.length === 0 && !editing && (
               <button
                 onClick={() => fileInputRef.current?.click()}
                 style={{
@@ -1002,13 +1009,14 @@ export default function PersonDetailPanel({
                 </button>
               )}
 
-              {/* Delete button */}
-              <button
-                onClick={(e) => { e.stopPropagation(); handlePhotoDelete(currentPhotos[lightboxIdx]) }}
-                style={{ position: 'absolute', top: 12, right: 12, background: 'rgba(239,68,68,0.8)', border: 'none', borderRadius: '8px', padding: '5px 10px', color: '#fff', cursor: 'pointer', fontSize: 12, display: 'flex', alignItems: 'center', gap: 5 }}
-              >
-                <Trash2 size={12} /> Delete
-              </button>
+              {canEdit && (
+                <button
+                  onClick={(e) => { e.stopPropagation(); handlePhotoDelete(currentPhotos[lightboxIdx]) }}
+                  style={{ position: 'absolute', top: 12, right: 12, background: 'rgba(239,68,68,0.8)', border: 'none', borderRadius: '8px', padding: '5px 10px', color: '#fff', cursor: 'pointer', fontSize: 12, display: 'flex', alignItems: 'center', gap: 5 }}
+                >
+                  <Trash2 size={12} /> Delete
+                </button>
+              )}
 
               {/* Counter */}
               <p style={{ textAlign: 'center', marginTop: 8, fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>
